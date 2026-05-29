@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Link Opener</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white shadow-2xl rounded-2xl p-6 w-full max-w-3xl">
+
+    <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">
+      Bulk Link Opener
+    </h1>
+
+    <p class="text-center text-gray-500 mb-6">
+      Paste multiple links (one per line) and open all in grouped tabs
+    </p>
+
+    <!-- Textarea -->
+    <textarea id="linkArea" placeholder="https://google.com&#10;https://youtube.com&#10;https://facebook.com"
+      class="w-full h-80 border border-gray-300 rounded-2xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700"></textarea>
+
+    <!-- Buttons -->
+    <div class="flex gap-3 mt-6">
+
+      <button onclick="processLinks()"
+        class="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white font-semibold py-3 rounded-2xl">
+        Process
+      </button>
+
+      <button onclick="clearLinks()"
+        class="bg-gray-300 hover:bg-gray-400 active:scale-95 transition text-gray-800 font-semibold px-6 rounded-2xl">
+        Clear
+      </button>
+
+    </div>
+
+    <!-- Status -->
+    <p id="status" class="text-center text-sm text-gray-500 mt-5"></p>
+
+  </div>
+
+  <script>
+
+    async function processLinks() {
+
+      const text = document.getElementById("linkArea").value;
+
+      const links = text
+        .split(/\r?\n/)
+        .map(link => link.trim())
+        .filter(link => link !== "");
+
+      if (links.length === 0) {
+        alert("Please enter links.");
+        return;
+      }
+
+      let opened = 0;
+
+      // Open links one by one quickly
+      for (let link of links) {
+
+        // Auto add https://
+        if (
+          !link.startsWith("http://") &&
+          !link.startsWith("https://")
+        ) {
+          link = "https://" + link;
+        }
+
+        window.open(link, "_blank");
+
+        opened++;
+
+        document.getElementById("status").innerText =
+          `Opened ${opened} / ${links.length} links`;
+
+        // Small delay helps mobile + desktop browsers
+        await new Promise(resolve =>
+          setTimeout(resolve, 300)
+        );
+      }
+
+      document.getElementById("status").innerText =
+        `Successfully opened ${opened} links`;
+    }
+
+    function clearLinks() {
+      document.getElementById("linkArea").value = "";
+      document.getElementById("status").innerText = "";
+    }
+
+  </script>
+
+</body>
+
+</html>
